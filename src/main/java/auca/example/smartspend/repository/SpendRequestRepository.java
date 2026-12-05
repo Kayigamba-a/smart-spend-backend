@@ -26,4 +26,8 @@ public interface SpendRequestRepository extends JpaRepository<SpendRequest, UUID
     @Query("UPDATE SpendRequest s SET s.status = :rejected WHERE s.financeOfficer.id = :financeOfficerId AND s.requestDate = :date AND s.status <> :approved AND s.status <> :rejected")
     int cancelRequestsForAbsentOfficer(@Param("financeOfficerId") UUID financeOfficerId, @Param("date") LocalDate date, @Param("approved") SpendStatus approved, @Param("rejected") SpendStatus rejected);
 
+    long countByRequestDate(LocalDate requestDate);
+
+    long countByStatus(SpendStatus status);
+
 }
