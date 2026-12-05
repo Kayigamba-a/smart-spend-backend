@@ -4,6 +4,11 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -94,6 +99,33 @@ public class SpendRequestController {
                 HttpStatus.NOT_FOUND
             );
         }
+    }
+    @GetMapping("/page")
+    public ResponseEntity<Page<SpendRequest>> getSpendRequestsPage(
+        @RequestParam(defaultValue="0") int page,
+        @RequestParam(defaultValue="5") int size,
+        @RequestParam(defaultValue="requestDate,desc") String sort
+    ){
+        String[] sortParts = sort.split(",");
+
+        String field = sortParts[0];
+
+        Sort.Direction direction = Sort.Direction.DESC;
+
+        if(sortParts.length > 1 && sortParts[1].equalsIgnoreCase("asc")){
+            direction = Sort.Direction.ASC;
+        }
+
+        Pageable pageable = PageRequest.of(
+            page,
+            size,
+            Sort.by(direction, field)
+        );
+
+        return new ResponseEntity<>(
+            spendRequestService.getSpendRequestsPage(pageable),
+            HttpStatus.OK
+        );
     }
 
     @PutMapping("/update/{id}")

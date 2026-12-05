@@ -5,6 +5,9 @@ import java.util.List;
 import java.util.UUID;
 import java.util.Objects;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -188,5 +191,10 @@ public class SpendRequestService {
         );
 
         return changed + " spend requests cancelled";
+    }
+
+    public Page<SpendRequest> getSpendRequestsPage(Pageable pageable) {
+
+        return spendRequestRepository.findAll(pageable);
     }
 }
