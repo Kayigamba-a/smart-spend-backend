@@ -49,8 +49,6 @@ public class FinanceOfficerService {
             existingFinanceOfficer.setFirstName(financeOfficer.getFirstName());
             existingFinanceOfficer.setLastName(financeOfficer.getLastName());
             existingFinanceOfficer.setEmail(financeOfficer.getEmail());
-            existingFinanceOfficer.setCostCentre(financeOfficer.getCostCentre());
-            existingFinanceOfficer.setExpenseTypes(financeOfficer.getExpenseTypes());
 
             return financeOfficerRepository.save(existingFinanceOfficer);
         }
