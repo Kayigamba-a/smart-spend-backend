@@ -17,11 +17,13 @@ public interface SpendRequestRepository extends JpaRepository<SpendRequest, UUID
 
     boolean existsByFinanceOfficerAndRequestDateAndStatusNot(FinanceOfficer financeOfficer, LocalDate requestDate, SpendStatus status);
 
+    boolean existsByFinanceOfficerAndRequestDateAndStatusNotAndIdNot(FinanceOfficer financeOfficer, LocalDate requestDate, SpendStatus status, UUID id);
+
     @Query("SELECT s.status, COUNT(s) FROM SpendRequest s GROUP BY s.status")
     List<Object[]> countGroupedByStatus();
 
     @Modifying
-    @Query("UPDATE SpendRequest s SET s.status = :rejected WHERE s.financeOfficer.id = :financeOfficerId AND s.requestDate = :date AND s.status <> :approved")
+    @Query("UPDATE SpendRequest s SET s.status = :rejected WHERE s.financeOfficer.id = :financeOfficerId AND s.requestDate = :date AND s.status <> :approved AND s.status <> :rejected")
     int cancelRequestsForAbsentOfficer(@Param("financeOfficerId") UUID financeOfficerId, @Param("date") LocalDate date, @Param("approved") SpendStatus approved, @Param("rejected") SpendStatus rejected);
 
 }

@@ -3,6 +3,7 @@ package auca.example.smartspend.service;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+import java.util.Objects;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,8 +32,16 @@ public class SpendRequestService {
 
     public String saveSpendRequest(SpendRequest spendRequest) {
 
+        if (spendRequest.getRequestDate() == null) {
+            return "Spend request date is required";
+        }
+
         if (spendRequest.getRequestDate().isBefore(LocalDate.now())) {
             return "Spend request date cannot be in the past";
+        }
+
+        if (spendRequest.getEmployee() == null || spendRequest.getFinanceOfficer() == null) {
+            return "Employee and finance officer are required";
         }
 
         boolean exists = spendRequestRepository.existsByFinanceOfficerAndRequestDateAndStatusNot(
@@ -54,22 +63,59 @@ public class SpendRequestService {
         return spendRequestRepository.findById(id).orElse(null);
     }
 
-    public SpendRequest updateSpendRequest(UUID id, SpendRequest spendRequest) {
+    public String updateSpendRequest(UUID id, SpendRequest spendRequest) {
 
         SpendRequest existingSpendRequest = getSpendRequestById(id);
 
-        if (existingSpendRequest != null) {
-
-            existingSpendRequest.setRequestDate(spendRequest.getRequestDate());
-            existingSpendRequest.setPurpose(spendRequest.getPurpose());
-            existingSpendRequest.setRequestedAmount(spendRequest.getRequestedAmount());
-            existingSpendRequest.setEmployee(spendRequest.getEmployee());
-            existingSpendRequest.setFinanceOfficer(spendRequest.getFinanceOfficer());
-
-            return spendRequestRepository.save(existingSpendRequest);
+        if (existingSpendRequest == null) {
+            return "The spend request with that id does not exist";
         }
 
-        return null;
+        if (spendRequest.getRequestDate() == null) {
+            return "Spend request date is required";
+        }
+
+        if (spendRequest.getEmployee() == null || spendRequest.getFinanceOfficer() == null) {
+            return "Employee and finance officer are required";
+        }
+
+        boolean dateChanged = !Objects.equals(
+            existingSpendRequest.getRequestDate(),
+            spendRequest.getRequestDate()
+        );
+
+        boolean officerChanged = !Objects.equals(
+            existingSpendRequest.getFinanceOfficer().getId(),
+            spendRequest.getFinanceOfficer().getId()
+        );
+
+        if (dateChanged && spendRequest.getRequestDate().isBefore(LocalDate.now())) {
+            return "Spend request date cannot be in the past";
+        }
+
+        if ((dateChanged || officerChanged) && existingSpendRequest.getStatus() != SpendStatus.REJECTED) {
+
+            boolean exists = spendRequestRepository.existsByFinanceOfficerAndRequestDateAndStatusNotAndIdNot(
+                spendRequest.getFinanceOfficer(),
+                spendRequest.getRequestDate(),
+                SpendStatus.REJECTED,
+                id
+            );
+
+            if (exists) {
+                return "Finance officer already reviews a request on that date";
+            }
+        }
+
+        existingSpendRequest.setRequestDate(spendRequest.getRequestDate());
+        existingSpendRequest.setPurpose(spendRequest.getPurpose());
+        existingSpendRequest.setRequestedAmount(spendRequest.getRequestedAmount());
+        existingSpendRequest.setEmployee(spendRequest.getEmployee());
+        existingSpendRequest.setFinanceOfficer(spendRequest.getFinanceOfficer());
+
+        spendRequestRepository.save(existingSpendRequest);
+
+        return "Spend request updated successfully";
     }
 
     public String deleteSpendRequest(UUID id) {
