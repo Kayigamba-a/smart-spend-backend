@@ -37,7 +37,7 @@ public class SpendRequestController {
 
         String message = spendRequestService.saveSpendRequest(spendRequest);
 
-        if (message.startsWith("Spend request date")) {
+        if (message.startsWith("Spend request date") || message.startsWith("Employee and finance officer")) {
             return new ResponseEntity<>(message, HttpStatus.BAD_REQUEST);
         }
 
@@ -101,20 +101,21 @@ public class SpendRequestController {
             @PathVariable UUID id,
             @RequestBody SpendRequest spendRequest) {
 
-        SpendRequest updatedSpendRequest =
-            spendRequestService.updateSpendRequest(id, spendRequest);
+        String message = spendRequestService.updateSpendRequest(id, spendRequest);
 
-        if (updatedSpendRequest != null) {
-            return new ResponseEntity<>(
-                "Spend request updated successfully",
-                HttpStatus.OK
-            );
-        } else {
-            return new ResponseEntity<>(
-                "The spend request with that id does not exist",
-                HttpStatus.NOT_FOUND
-            );
+        if (message.startsWith("The spend request")) {
+            return new ResponseEntity<>(message, HttpStatus.NOT_FOUND);
         }
+
+        if (message.startsWith("Spend request date") || message.startsWith("Employee and finance officer")) {
+            return new ResponseEntity<>(message, HttpStatus.BAD_REQUEST);
+        }
+
+        if (message.startsWith("Finance officer already")) {
+            return new ResponseEntity<>(message, HttpStatus.CONFLICT);
+        }
+
+        return new ResponseEntity<>(message, HttpStatus.OK);
     }
 
     @DeleteMapping("/delete/{id}")
