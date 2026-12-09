@@ -13,4 +13,8 @@ public interface CostCentreRepository extends JpaRepository<CostCentre, UUID>{
 
     CostCentre findByCentreNumber(int centreNumber);
 
+    boolean existsByCentreNumber(int centreNumber);
+
+    boolean existsByCentreNumberAndIdNot(int centreNumber, UUID id);
+
 }

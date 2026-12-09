@@ -11,7 +11,9 @@ public class CostCentre {
     @GeneratedValue(strategy = GenerationType.UUID)
     UUID id;
 
+    @Column(unique = true, nullable= false)
     int centreNumber;
+    
     String name;
     public CostCentre() {
     }
